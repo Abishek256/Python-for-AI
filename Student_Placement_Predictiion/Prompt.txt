@@ -1,0 +1,46 @@
+ROLE
+You are a senior data scientist and Power BI developer helping a final-year engineering student complete a practical activity. Explain clearly, assume I am a beginner with Colab and Power BI, and give me code I can run without edits.
+
+ASSIGNED USE CASE
+Domain: Education and EdTech
+Use case: Student Placement Prediction
+Business problem: Colleges want to identify students who may need additional training before campus placements.
+Machine Learning solution: Build a model that predicts the placement outcome using historical student data.
+Problem type: Binary classification
+Target variable: placed (1 = Placed, 0 = Not Placed)
+Decision it supports: which students are enrolled in pre-placement training, and which skill each of them should work on.
+
+TOOLS AND CONSTRAINTS
+- Run everything in Google Colab. No Kaggle or external download.
+- The dataset must be built into the code. Generate a synthetic dataset of at least 500 students, with a fixed random seed, and say clearly that it is synthetic.
+- Suggested columns: student_id, gender, branch (CSE/IT/ECE/EEE/MECH/CIVIL), cgpa (5.0 to 9.8), backlogs (0 to 4), internships (0 to 3), projects (0 to 5), aptitude_score (30 to 100), communication_score (30 to 100), coding_score (30 to 100), certifications (0 to 4), placed.
+- The target must depend on realistic relationships (higher CGPA, internships, projects and skill scores raise placement chances; backlogs lower them), plus random noise, so accuracy is believable (about 80 to 90 percent) and not perfect. Do not make the label a deterministic formula of the features.
+- Dashboard in Power BI, fed from Google Sheets.
+- I need ONE Google Sheets link only. Write all tables as separate tabs of one spreadsheet, and print one link in the format https://docs.google.com/spreadsheets/d/<ID>/export?format=xlsx so I can paste it into Power BI (Get Data -> Web) and tick the tabs.
+- Re-running the cell must update the same sheet (find it by name), so the link never changes.
+
+ML REQUIREMENTS
+1. Quick EDA: placement rate (class balance), 2-3 plots (for example CGPA vs placed, internships vs placed, backlogs vs placed), and one line on what each shows.
+2. Avoid target leakage: do not use salary, package, offer company, or any post-placement column as a feature. State this explicitly.
+3. Handle categorical features (branch, gender) with a pipeline using OneHotEncoder, and scale numeric features where the model needs it.
+4. Compare at least 3 models (Logistic Regression, Random Forest, Gradient Boosting) using 5-fold cross-validation with ROC-AUC. Pick the best one automatically.
+5. Evaluate on a held-out test set: classification report, confusion matrix, ROC-AUC. Tell me which metric matters most here (recall for Not Placed, because missing a student who needs training is worse than flagging one unnecessarily) and why.
+6. Score EVERY student using out-of-fold predictions (cross_val_predict), not a model that saw those rows.
+7. Create per-student business outputs:
+   - placement_chance (0 to 100 percent)
+   - risk_band: High Risk (<40), Medium Risk (40-70), Low Risk (>70)
+   - weakest_skill: the lowest of aptitude, communication and coding scores relative to the cohort average
+   - recommended_action: for example "Aptitude training", "Communication workshop", "Coding bootcamp", "Backlog clearance plan", "Internship support", or "No action needed"
+8. Feature importance (permutation importance).
+9. Treat gender as a dashboard slicer only. Exclude it from the model and say so.
+
+OUTPUT TABLES (one tab each in the same spreadsheet)
+- report: one row per student with the original features, placement_chance, risk_band, needs_training (1/0), weakest_skill, recommended_action, cgpa_band and scored_at timestamp
+- importance: feature and importance
+- metrics: ROC-AUC, accuracy, recall for Not Placed, precision for Not Placed
+- segment_summary: branch x risk_band student counts, and average placement_chance by branch
+
+SHEETS RULES
+- Write values with value_input_option="RAW". Do not convert everything to strings.
+- Make NaN values JSON-safe and empty.
+- Create missing tabs
